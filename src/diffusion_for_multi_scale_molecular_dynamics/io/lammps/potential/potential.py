@@ -11,10 +11,13 @@ class LammpsPotential(ABC):
     name: str = "LAMMPS"  # human-readable potential name, used in logs; overridden by each potential.
 
     @abstractmethod
-    def interaction_commands(self, elements_string: str, with_uncertainty: bool = False) -> List[str]:
+    def interaction_commands(
+        self, elements_string: str, with_uncertainty: bool = False, kokkos: bool = False
+    ) -> List[str]:
         """Return the interaction section: pair_style, pair_coeff and any uncertainty setup.
 
-        This can run with or without uncertainty.
+        This can run with or without uncertainty. With kokkos, LAMMPS runs with the '-sf kk' suffix, so any
+        command that refers to a pair style by name must use its '/kk' variant.
         """
         raise NotImplementedError("must be implemented in a child class.")
 

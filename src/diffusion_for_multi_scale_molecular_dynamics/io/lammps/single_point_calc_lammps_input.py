@@ -30,6 +30,7 @@ class LammpsInputBuilder:
         configuration_filename: str = CONFIGURATION_FILENAME,
         dump_filename: str = DUMP_FILENAME,
         energy_filename: str = ENERGY_FILENAME,
+        kokkos: bool = False,
     ) -> str:
         """Assemble the LAMMPS input for a single-point calculation.
 
@@ -43,6 +44,7 @@ class LammpsInputBuilder:
             configuration_filename: name of the data file read by 'read_data'.
             dump_filename: name of the text dump file the per-atom results are written to.
             energy_filename: name of the file the total potential energy is written to.
+            kokkos: whether LAMMPS runs with the Kokkos package.
 
         Returns:
             input_script: the assembled LAMMPS input script.
@@ -52,7 +54,8 @@ class LammpsInputBuilder:
         blocks = [
             self._initialization_block(),
             self._configuration_block(configuration_filename, group_block, mass_block),
-            "\n".join(potential.interaction_commands(elements_string, with_uncertainty=with_uncertainty)),
+            "\n".join(potential.interaction_commands(elements_string, with_uncertainty=with_uncertainty,
+                                                     kokkos=kokkos)),
             self._output_block(elements_string, potential.dump_fields(with_uncertainty=with_uncertainty),
                                dump_filename),
             "run 0",
@@ -69,6 +72,7 @@ class LammpsInputBuilder:
         dump_filenames: List[str],
         energy_filenames: List[str],
         with_uncertainty: bool = False,
+        kokkos: bool = False,
     ) -> str:
         """Assemble a single LAMMPS input that evaluates several configurations in one run.
 
@@ -83,6 +87,7 @@ class LammpsInputBuilder:
             dump_filenames: the text dump file written for each structure (same length as structures).
             energy_filenames: the energy file written for each structure (same length as structures).
             with_uncertainty: whether to compute the per-atom uncertainty.
+            kokkos: whether LAMMPS runs with the Kokkos package.
 
         Returns:
             input_script: the assembled LAMMPS input script.
@@ -90,7 +95,7 @@ class LammpsInputBuilder:
         blocks = [
             self.build_single_point(structure, potential, with_uncertainty=with_uncertainty,
                                     configuration_filename=configuration_filename, dump_filename=dump_filename,
-                                    energy_filename=energy_filename)
+                                    energy_filename=energy_filename, kokkos=kokkos)
             for structure, configuration_filename, dump_filename, energy_filename in zip(
                 structures, configuration_filenames, dump_filenames, energy_filenames
             )

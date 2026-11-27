@@ -91,6 +91,7 @@ class LammpsSinglePointCalculator(BaseSinglePointCalculator):
             self._potential,
             with_uncertainty=self._with_uncertainty,
             configuration_filename=self._data_filename,
+            kokkos=self._lammps_runner.kokkos,
         )
 
     def calculate_in_work_directory(
@@ -169,7 +170,7 @@ class LammpsSinglePointCalculator(BaseSinglePointCalculator):
 
         input_content = self._input_builder.build_looping_single_point(
             list_atoms, self._potential, configuration_filenames, dump_filenames, energy_filenames,
-            with_uncertainty=self._with_uncertainty,
+            with_uncertainty=self._with_uncertainty, kokkos=self._lammps_runner.kokkos,
         )
         write_lammps_input(input_content, work_directory / self._input_file_name)
 

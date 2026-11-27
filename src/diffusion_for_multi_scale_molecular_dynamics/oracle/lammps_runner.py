@@ -7,6 +7,8 @@ _DEFAULT_LAMMPS_CONFIG = dict(
     mpi_processors=1, openmp_threads=1, mpi_executable="mpirun"
 )
 
+KOKKOS_ARGUMENTS = ["-k", "on", "g", "1", "-sf", "kk", "-pk", "kokkos", "newton", "on", "neigh", "half"]
+
 
 def _styles_in_help_section(help_text: str, section: str) -> List[str]:
     """Return the style names listed under a '* <section>:' header in a LAMMPS '-h' output.
@@ -41,6 +43,7 @@ def instantiate_lammps_runner(lammps_executable_path: Path, configuration_dict: 
         mpi_processors=lammps_config["mpi_processors"],
         openmp_threads=lammps_config["openmp_threads"],
         mpi_executable=lammps_config.get("mpi_executable", "mpirun"),
+        kokkos=lammps_config.get("kokkos", False),
     )
     return lammps_runner
 
@@ -57,6 +60,7 @@ class SubprocessLammpsRunner:
         mpi_processors: int = 1,
         openmp_threads: int = 1,
         mpi_executable: str = "mpirun",
+        kokkos: bool = False,
     ):
         """Init method.
 
@@ -65,6 +69,8 @@ class SubprocessLammpsRunner:
             mpi_processors: number of processors to use. When 1, LAMMPS runs directly without the MPI launcher.
             openmp_threads: number of OpenMP threads to use per processor. Defaults to 1.
             mpi_executable: the MPI launcher to use when running on more than one processor. Defaults to mpirun.
+            kokkos: whether to run LAMMPS with the Kokkos package on one GPU (adds KOKKOS_ARGUMENTS to the
+                command line, so every style takes its '/kk' variant). Defaults to False.
         """
         assert (
             lammps_executable_path.is_file()
@@ -74,6 +80,12 @@ class SubprocessLammpsRunner:
         self._mpi_processors = mpi_processors
         self._openmp_threads = openmp_threads
         self._mpi_executable = mpi_executable
+        self._kokkos = kokkos
+
+    @property
+    def kokkos(self) -> bool:
+        """Whether LAMMPS runs with the Kokkos package, i.e. with the '/kk' style variants."""
+        return self._kokkos
 
     def _build_commands(self, input_file_name: str) -> List[str]:
         """Build the actual command to run."""
@@ -83,6 +95,8 @@ class SubprocessLammpsRunner:
             str(self._lammps_executable_path),
             "-echo", "none", "-i", input_file_name,
         ]
+        if self._kokkos:
+            lammps_call += KOKKOS_ARGUMENTS
         if self._mpi_processors == 1:
             return lammps_call
         return [self._mpi_executable, "-n", f"{self._mpi_processors}"] + lammps_call
@@ -132,6 +146,8 @@ class InProcessLammpsRunner:
 
     Run lammps from the lammps python package, reducing process overhead compared to SubprocessLammpsRunner.
     """
+
+    kokkos = False
 
     def run_lammps(
         self, working_directory: Union[Path, str], lammps_input_file_name: str

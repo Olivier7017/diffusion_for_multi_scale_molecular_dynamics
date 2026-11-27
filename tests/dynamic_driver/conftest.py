@@ -22,7 +22,9 @@ class StubLammpsPotential(LammpsPotential):
     any real MLIP being installed.
     """
 
-    def interaction_commands(self, elements_string: str, with_uncertainty: bool = False) -> List[str]:
+    def interaction_commands(
+        self, elements_string: str, with_uncertainty: bool = False, kokkos: bool = False
+    ) -> List[str]:
         """Return an LJ interaction section, adding the per-atom uncertainty compute on demand."""
         commands = ["pair_style lj/cut 6.0", "pair_coeff * * 0.01 2.5"]
         if with_uncertainty:

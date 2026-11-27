@@ -37,7 +37,9 @@ class FlarePotential(LammpsPotential):
         """Path to the mapped FLARE uncertainty coefficients."""
         return self._mapped_uncertainty_path
 
-    def interaction_commands(self, elements_string: str, with_uncertainty: bool = False) -> List[str]:
+    def interaction_commands(
+        self, elements_string: str, with_uncertainty: bool = False, kokkos: bool = False
+    ) -> List[str]:
         """Return the FLARE interaction commands."""
         commands = [
             "pair_style flare",

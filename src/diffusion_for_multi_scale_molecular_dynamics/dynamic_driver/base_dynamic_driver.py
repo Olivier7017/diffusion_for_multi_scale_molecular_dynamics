@@ -122,7 +122,8 @@ class DynamicDriver(ABC):
         dump_fields = " ".join(potential.dump_fields(with_uncertainty=True))
         return dict(
             configuration_file_path=INITIAL_CONFIGURATION_FILENAME,
-            interaction_commands="\n".join(potential.interaction_commands(elements_string, with_uncertainty=True)),
+            interaction_commands="\n".join(potential.interaction_commands(
+                elements_string, with_uncertainty=True, kokkos=self._lammps_runner.kokkos)),
             uncertainty_field=potential.uncertainty_field(),
             dump_fields=dump_fields,
             uncertainty_threshold=f"{uncertainty_threshold:.12f}",

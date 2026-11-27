@@ -39,7 +39,9 @@ class GracePotential(LammpsPotential):
         """Path to the active set used for the extrapolation grade (None if not provided)."""
         return self._active_set_file_path
 
-    def interaction_commands(self, elements_string: str, with_uncertainty: bool = False) -> List[str]:
+    def interaction_commands(
+        self, elements_string: str, with_uncertainty: bool = False, kokkos: bool = False
+    ) -> List[str]:
         """Return the GRACE-FS interaction commands.
 
         Without uncertainty it uses the plain 'grace/fs' pair_style; with uncertainty it uses
@@ -47,6 +49,8 @@ class GracePotential(LammpsPotential):
         """
         if with_uncertainty and self._active_set_file_path is None:
             raise ValueError("An active set (.asi) is required to run GRACE-FS with uncertainty.")
+        if with_uncertainty and kokkos:
+            raise NotImplementedError("GRACE-FS with uncertainty is not implemented with Kokkos.")
 
         pair_style = "grace/fs extrapolation" if with_uncertainty else "grace/fs"
         pair_coeff_files = str(self._model_file_path)

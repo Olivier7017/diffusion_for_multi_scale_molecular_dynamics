@@ -21,7 +21,9 @@ class StillingerWeberPotential(LammpsPotential):
         """
         self._sw_coefficients_file_path = sw_coefficients_file_path
 
-    def interaction_commands(self, elements_string: str, with_uncertainty: bool = False) -> List[str]:
+    def interaction_commands(
+        self, elements_string: str, with_uncertainty: bool = False, kokkos: bool = False
+    ) -> List[str]:
         """Return the pair_style and pair_coeff commands."""
         if with_uncertainty:
             raise ValueError("The Stillinger-Weber potential does not provide uncertainty.")
