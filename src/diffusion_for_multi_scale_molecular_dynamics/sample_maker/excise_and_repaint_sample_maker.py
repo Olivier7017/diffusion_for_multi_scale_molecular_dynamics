@@ -35,6 +35,10 @@ class ExciseAndRepaintSampleMakerArguments(BaseExciseSampleMakerArguments):
     # in Angstrom: generated atoms within this radius from the central atom will be removed.
     sample_edit_radius: Optional[float] = None
 
+    # RePaint resampling: number of times each block of jump_length time steps is denoised, and the jump length.
+    number_of_resamplings: int = 1
+    jump_length: int = 1
+
 
 class ExciseAndRepaintSampleMaker(BaseExciseSampleMaker):
     """Sample maker for the excise and repaint approach.
@@ -166,6 +170,8 @@ class ExciseAndRepaintSampleMaker(BaseExciseSampleMaker):
             sampling_parameters=self.sampling_parameters,
             axl_network=self.diffusion_model,
             sampling_constraints=sampling_constraints,
+            number_of_resamplings=self.arguments.number_of_resamplings,
+            jump_length=self.arguments.jump_length,
         )
         with torch.no_grad():
             generated_samples = create_batch_of_samples(
